@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>PepeSwap</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #000;
+            color: #fff;
+            padding: 16px;
+        }
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        .auth-card, .balance-card, .panel {
+            background: #1a1a1a;
+            border-radius: 24px;
+            padding: 20px;
+            margin-bottom: 16px;
+            border: 1px solid #333;
+        }
+        .logo {
+            font-size: 32px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #f5b042, #e67e22);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-align: center;
+        }
+        .logo-icon {
+            font-size: 48px;
+            text-align: center;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .username {
+            color: #f5b042;
+            font-weight: bold;
+        }
+        .balance-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .balance-label {
+            color: #888;
+            font-size: 14px;
+        }
+        .balance-value {
+            font-size: 28px;
+            font-weight: bold;
+        }
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            background: #1a1a1a;
+            border: none;
+            color: #888;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+        .tab-btn.active {
+            background: #f5b042;
+            color: #000;
+            font-weight: bold;
+        }
+        .hidden {
+            display: none;
+        }
+        .form-group {
+            margin-bottom: 16px;
+        }
+        label {
+            display: block;
+            color: #888;
+            font-size: 13px;
+            margin-bottom: 6px;
+        }
+        input, select {
+            width: 100%;
+            padding: 12px;
+            background: #2a2a2a;
+            border: 1px solid #444;
+            border-radius: 12px;
+            color: #fff;
+            font-size: 16px;
+        }
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #f5b042;
+            border: none;
+            border-radius: 12px;
+            color: #000;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+        button.secondary {
+            background: #2a2a2a;
+            color: #fff;
+        }
+        button.small {
+            width: auto;
+            padding: 6px 12px;
+            margin: 0;
+        }
+        .coin-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            border-bottom: 1px solid #333;
+        }
+        .coin-symbol {
+            font-weight: bold;
+        }
+        .coin-name {
+            font-size: 12px;
+            color: #888;
+        }
+        .coin-price {
+            font-size: 12px;
+            color: #f5b042;
+        }
+        .coin-actions {
+            display: flex;
+            gap: 8px;
+        }
+        .admin-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #333;
+        }
+        .admin-title {
+            color: #f5b042;
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+        .user-item {
+            padding: 8px;
+            border-bottom: 1px solid #333;
+            font-size: 12px;
+        }
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.95);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+        .modal-content {
+            background: #1a1a1a;
+            border-radius: 24px;
+            padding: 24px;
+            max-width: 400px;
+            width: 90%;
+        }
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            background: #333;
+            padding: 12px;
+            border-radius: 12px;
+            text-align: center;
+            z-index: 1000;
+            animation: fadeOut 2s forwards;
+        }
+        @keyframes fadeOut {
+            0% { opacity: 1; }
+            70% { opacity: 1; }
+            100% { opacity: 0; visibility: hidden; }
+        }
+        .rate-display {
+            background: #2a2a2a;
+            border-radius: 12px;
+            padding: 12px;
+            text-align: center;
+            margin-bottom: 16px;
+        }
+        .rate-value {
+            font-size: 20px;
+            font-weight: bold;
+            color: #f5b042;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="authContainer">
+            <div class="auth-card">
+                <div class="logo-icon">🐸</div>
+                <div class="logo">PepeSwap</div>
+                <div id="loginForm">
+                    <div class="form-group">
+                        <label>Логин</label>
+                        <input type="text" id="loginUsername" placeholder="username">
+                    </div>
+                    <div class="form-group">
+                        <label>Пароль</label>
+                        <input type="password" id="loginPassword" placeholder="пароль">
+                    </div>
+                    <button id="doLoginBtn">Войти</button>
+                    <button id="showRegisterBtn" class="secondary" style="margin-top: 12px;">Регистрация</button>
+                </div>
+                <div id="registerForm" style="display: none;">
+                    <div class="form-group">
+                        <label>Логин</label>
+                        <input type="text" id="regUsername" placeholder="username">
+                    </div>
+                    <div class="form-group">
+                        <label>Пароль</label>
+                        <input type="password" id="regPassword" placeholder="пароль">
+                    </div>
+                    <button id="doRegisterBtn">Зарегистрироваться</button>
+                    <button id="backToLoginBtn" class="secondary" style="margin-top: 12px;">Назад</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="mainContainer" style="display: none;">
+            <div class="header">
+                <div class="logo" style="font-size: 24px;">🐸 PepeSwap</div>
+                <div><span class="username" id="currentUsername"></span> <button id="logoutBtn" style="width: auto; padding: 6px 12px; background: #2a2a2a;">Выйти</button></div>
+            </div>
+
+            <div class="balance-card">
+                <div class="balance-row"><span class="balance-label">PC (PepeCoin)</span><span class="balance-value" id="pcBalance">0</span></div>
+                <div class="balance-row"><span class="balance-label">PBO (PepeBo)</span><span class="balance-value" id="pboBalance">0</span></div>
+            </div>
+
+            <div class="tabs">
+                <button class="tab-btn active" id="tabExchange">Обмен</button>
+                <button class="tab-btn" id="tabMemes">Мемкоины</button>
+                <button class="tab-btn" id="tabAdmin" style="display:none;">Админ</button>
+            </div>
+
+            <div id="panelExchange" class="panel">
+                <div class="rate-display"><div class="balance-label">Курс</div><div class="rate-value">1 PBO = <span id="rate">0</span> PC</div></div>
+                <div class="form-group"><label>Купить PBO за PC</label><input type="number" id="buyAmount" placeholder="Сколько PC?"><button id="buyBtn">Купить PBO</button></div>
+                <div class="form-group"><label>Продать PBO за PC</label><input type="number" id="sellAmount" placeholder="Сколько PBO?"><button id="sellBtn" class="secondary">Продать PBO</button></div>
+            </div>
+
+            <div id="panelMemes" class="panel hidden">
+                <button id="showCreateBtn">Создать мемкоин (500 PBO)</button>
+                <div id="memesList" style="margin-top: 16px;"></div>
+                <div id="myMemecoinsList" style="margin-top: 20px;"></div>
+            </div>
+
+            <div id="panelAdmin" class="panel hidden">
+                <div class="admin-title">Управление балансом</div>
+                <div class="form-group"><label>Username</label><input type="text" id="adminUsername"></div>
+                <div class="form-group"><label>Валюта</label><select id="adminCurrency"><option value="PC">PC</option><option value="PBO">PBO</option></select></div>
+                <div class="form-group"><label>Сумма</label><input type="number" id="adminAmount"></div>
+                <button id="adminAddBtn">Добавить</button>
+                <button id="adminRemoveBtn" class="secondary">Вычесть</button>
+                <div class="admin-section"><div class="admin-title">Управление пулом</div><input type="number" id="poolPC" placeholder="PC резерв"><input type="number" id="poolPBO" placeholder="PBO резерв" style="margin-top: 8px;"><button id="updatePoolBtn">Обновить пул</button></div>
+                <div class="admin-section"><div class="admin-title">Пользователи</div><div id="usersList"></div></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="createModal" style="display: none;">
+        <div class="modal">
+            <div class="modal-content">
+                <div class="logo" style="font-size: 20px;">Создать мемкоин</div>
+                <div class="form-group"><input type="text" id="coinSymbol" placeholder="Символ (PEPE)"></div>
+                <div class="form-group"><input type="text" id="coinName" placeholder="Название"></div>
+                <div class="form-group"><input type="text" id="coinDesc" placeholder="Описание"></div>
+                <div class="form-group"><input type="number" id="coinPrice" placeholder="Цена в PBO" value="0.01"></div>
+                <div class="form-group"><input type="number" id="coinSupply" placeholder="Total Supply" value="1000000"></div>
+                <button id="confirmCreateBtn">Создать (500 PBO)</button>
+                <button id="closeModalBtn" class="secondary">Отмена</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            const supabaseUrl = 'https://bghociajdzvykaurbqjg.supabase.co';
+            const supabaseKey = 'sb_publishable_FPzQCi4zrpxi6rSaZzSXqg_JQKCuKxR';
+            
+            let currentUser = null;
+            let refreshInterval = null;
+            let supabase = null;
+            
+            function initSupabase() {
+                if (window.supabase) {
+                    supabase = window.supabase.createClient(supabaseUrl, supabaseKey);
+                    startApp();
+                } else {
+                    const script = document.createElement('script');
+                    script.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+                    script.onload = () => {
+                        supabase = window.supabase.createClient(supabaseUrl, supabaseKey);
+                        startApp();
+                    };
+                    document.head.appendChild(script);
+                }
+            }
+            
+            function showToast(msg, isError = false) {
+                const toast = document.createElement('div');
+                toast.className = 'toast';
+                toast.textContent = msg;
+                toast.style.background = isError ? '#dc2626' : '#333';
+                document.body.appendChild(toast);
+                setTimeout(() => toast.remove(), 2000);
+            }
+            
+            async function loadBalances() {
+                if (!currentUser) return;
+                const { data } = await supabase.from('users').select('pc_balance, pbo_balance').eq('id', currentUser.id).single();
+                if (data) {
+                    document.getElementById('pcBalance').innerText = (parseFloat(data.pc_balance) || 0).toFixed(2);
+                    document.getElementById('pboBalance').innerText = (parseFloat(data.pbo_balance) || 0).toFixed(4);
+                    currentUser.pc_balance = parseFloat(data.pc_balance) || 0;
+                    currentUser.pbo_balance = parseFloat(data.pbo_balance) || 0;
+                }
+            }
+            
+            async function loadPool() {
+                const { data } = await supabase.from('liquidity_pool').select('*').eq('id', 1).single();
+                if (data) {
+                    const rate = data.pc_reserve / data.pbo_reserve;
+                    document.getElementById('rate').innerText = rate.toFixed(4);
+                    window.poolData = data;
+                }
+            }
+            
+            async function loadMemecoins() {
+                const { data } = await supabase.from('memecoins').select('*').eq('is_active', true);
+                const container = document.getElementById('memesList');
+                if (!data || data.length === 0) {
+                    container.innerHTML = '<div style="text-align:center;color:#888;padding:20px;">Нет мемкоинов</div>';
+                    return;
+                }
+                container.innerHTML = '';
+                for (const coin of data) {
+                    const div = document.createElement('div');
+                    div.className = 'coin-item';
+                    div.innerHTML = `
+                        <div><div class="coin-symbol">${coin.symbol}</div><div class="coin-name">${coin.name}</div><div class="coin-price">${parseFloat(coin.price_in_pbo).toFixed(6)} PBO</div></div>
+                        <div class="coin-actions"><button class="small" onclick="window.buyCoin('${coin.id}', ${coin.price_in_pbo})">Купить</button><button class="small secondary" onclick="window.sellCoin('${coin.id}', ${coin.price_in_pbo})">Продать</button></div>
+                    `;
+                    container.appendChild(div);
+                }
+            }
+            
+            async function loadMyMemecoins() {
+                if (!currentUser) return;
+                const { data } = await supabase
+                    .from('memecoin_balances')
+                    .select('balance, memecoins(id, symbol, name, price_in_pbo, creator_earnings, creator_id)')
+                    .eq('user_id', currentUser.id);
+                
+                const container = document.getElementById('myMemecoinsList');
+                if (!data || data.length === 0) {
+                    container.innerHTML = '<div style="color:#888;padding:12px;text-align:center;">У вас нет мемкоинов</div>';
+                    return;
+                }
+                
+                let html = '<div class="admin-title">Мои мемкоины</div>';
+                for (const item of data) {
+                    const coin = item.memecoins;
+                    const isCreator = coin.creator_id === currentUser.id;
+                    html += `
+                        <div class="coin-item">
+                            <div>
+                                <div class="coin-symbol">${coin.symbol}</div>
+                                <div class="coin-name">${coin.name}</div>
+                                <div>${parseFloat(item.balance).toFixed(2)} шт ≈ ${(item.balance * coin.price_in_pbo).toFixed(4)} PBO</div>
+                                ${isCreator ? `<div style="color:#f5b042;">💰 Доход: ${parseFloat(coin.creator_earnings).toFixed(2)} PBO</div>` : ''}
+                            </div>
+                        </div>
+                    `;
+                }
+                container.innerHTML = html;
+            }
+            
+            // ========== ОБМЕН ==========
+            async function buyPBO() {
+                const amount = parseFloat(document.getElementById('buyAmount').value);
+                if (!amount || amount <= 0) { showToast('Введите сумму', true); return; }
+                if (amount > currentUser.pc_balance) { showToast('Недостаточно PC', true); return; }
+                
+                const pool = window.poolData;
+                const fee = 0.003;
+                const pcAfter = amount * (1 - fee);
+                const pboOut = pool.pbo_reserve - (pool.pbo_reserve * pool.pc_reserve) / (pool.pc_reserve + pcAfter);
+                
+                await supabase.from('liquidity_pool').update({ pc_reserve: pool.pc_reserve + amount, pbo_reserve: pool.pbo_reserve - pboOut }).eq('id', 1);
+                await supabase.from('users').update({ pc_balance: currentUser.pc_balance - amount, pbo_balance: currentUser.pbo_balance + pboOut }).eq('id', currentUser.id);
+                
+                document.getElementById('buyAmount').value = '';
+                showToast(`Куплено ${pboOut.toFixed(4)} PBO`);
+            }
+            
+            async function sellPBO() {
+                const amount = parseFloat(document.getElementById('sellAmount').value);
+                if (!amount || amount <= 0) { showToast('Введите сумму', true); return; }
+                if (amount > currentUser.pbo_balance) { showToast('Недостаточно PBO', true); return; }
+                
+                const pool = window.poolData;
+                const fee = 0.003;
+                const pboAfter = amount * (1 - fee);
+                const pcOut = pool.pc_reserve - (pool.pc_reserve * pool.pbo_reserve) / (pool.pbo_reserve + pboAfter);
+                
+                await supabase.from('liquidity_pool').update({ pc_reserve: pool.pc_reserve - pcOut, pbo_reserve: pool.pbo_reserve + amount }).eq('id', 1);
+                await supabase.from('users').update({ pc_balance: currentUser.pc_balance + pcOut, pbo_balance: currentUser.pbo_balance - amount }).eq('id', currentUser.id);
+                
+                document.getElementById('sellAmount').value = '';
+                showToast(`Продано, получено ${pcOut.toFixed(2)} PC`);
+            }
+            
+            // ========== МЕМКОИНЫ (ИСПРАВЛЕННЫЕ - БЕЗ id) ==========
+            window.buyCoin = async function(coinId, price) {
+                if (!currentUser) { showToast('Сначала войдите', true); return; }
+                const amount = prompt('Сколько купить?', '100');
+                if (!amount) return;
+                
+                const total = parseFloat(amount) * price;
+                if (total > currentUser.pbo_balance) { showToast('Недостаточно PBO', true); return; }
+                
+                const fee = total * 0.005;
+                
+                try {
+                    // 1. Обновляем баланс PBO пользователя
+                    const { error: userError } = await supabase
+                        .from('users')
+                        .update({ pbo_balance: currentUser.pbo_balance - total })
+                        .eq('id', currentUser.id);
+                    
+                    if (userError) throw new Error('Ошибка обновления PBO: ' + userError.message);
+                    
+                    // 2. Проверяем, есть ли уже запись о монетах у пользователя
+                    const { data: existing, error: checkError } = await supabase
+                        .from('memecoin_balances')
+                        .select('balance')
+                        .eq('user_id', currentUser.id)
+                        .eq('memecoin_id', coinId)
+                        .maybeSingle();
+                    
+                    if (existing) {
+                        // Обновляем существующий баланс
+                        const { error: updateError } = await supabase
+                            .from('memecoin_balances')
+                            .update({ balance: existing.balance + parseFloat(amount) })
+                            .eq('user_id', currentUser.id)
+                            .eq('memecoin_id', coinId);
+                        if (updateError) throw new Error('Ошибка обновления баланса: ' + updateError.message);
+                    } else {
+                        // Создаём новую запись
+                        const { error: insertError } = await supabase
+                            .from('memecoin_balances')
+                            .insert({ user_id: currentUser.id, memecoin_id: coinId, balance: parseFloat(amount) });
+                        if (insertError) throw new Error('Ошибка добавления баланса: ' + insertError.message);
+                    }
+                    
+                    // 3. Начисляем доход создателю
+                    const { data: coin } = await supabase
+                        .from('memecoins')
+                        .select('creator_earnings')
+                        .eq('id', coinId)
+                        .single();
+                    
+                    const newEarnings = (parseFloat(coin?.creator_earnings) || 0) + fee;
+                    await supabase
+                        .from('memecoins')
+                        .update({ creator_earnings: newEarnings })
+                        .eq('id', coinId);
+                    
+                    // 4. Обновляем локальные данные
+                    currentUser.pbo_balance -= total;
+                    await loadBalances();
+                    await loadMyMemecoins();
+                    
+                    showToast(`✅ Куплено ${amount} шт`);
+                } catch (error) {
+                    console.error('Ошибка при покупке:', error);
+                    showToast(error.message, true);
+                }
+            };
+            
+            window.sellCoin = async function(coinId, price) {
+                if (!currentUser) { showToast('Сначала войдите', true); return; }
+                
+                try {
+                    // 1. Получаем текущий баланс монет
+                    const { data: bal, error: balError } = await supabase
+                        .from('memecoin_balances')
+                        .select('balance')
+                        .eq('user_id', currentUser.id)
+                        .eq('memecoin_id', coinId)
+                        .maybeSingle();
+                    
+                    if (balError || !bal || bal.balance <= 0) {
+                        showToast('У вас нет этой монеты', true);
+                        return;
+                    }
+                    
+                    const amount = prompt(`Сколько продать? (У вас: ${bal.balance})`, bal.balance);
+                    if (!amount || amount > bal.balance) return;
+                    
+                    const total = parseFloat(amount) * price;
+                    const fee = total * 0.005;
+                    const net = total - fee;
+                    
+                    // 2. Обновляем баланс PBO пользователя
+                    const { error: userError } = await supabase
+                        .from('users')
+                        .update({ pbo_balance: currentUser.pbo_balance + net })
+                        .eq('id', currentUser.id);
+                    
+                    if (userError) throw new Error('Ошибка обновления PBO: ' + userError.message);
+                    
+                    // 3. Обновляем баланс монет
+                    const newBalance = bal.balance - amount;
+                    if (newBalance <= 0) {
+                        const { error: deleteError } = await supabase
+                            .from('memecoin_balances')
+                            .delete()
+                            .eq('user_id', currentUser.id)
+                            .eq('memecoin_id', coinId);
+                        if (deleteError) throw new Error('Ошибка удаления баланса: ' + deleteError.message);
+                    } else {
+                        const { error: updateError } = await supabase
+                            .from('memecoin_balances')
+                            .update({ balance: newBalance })
+                            .eq('user_id', currentUser.id)
+                            .eq('memecoin_id', coinId);
+                        if (updateError) throw new Error('Ошибка обновления баланса: ' + updateError.message);
+                    }
+                    
+                    // 4. Начисляем доход создателю
+                    const { data: coin } = await supabase
+                        .from('memecoins')
+                        .select('creator_earnings')
+                        .eq('id', coinId)
+                        .single();
+                    
+                    const newEarnings = (parseFloat(coin?.creator_earnings) || 0) + fee;
+                    await supabase
+                        .from('memecoins')
+                        .update({ creator_earnings: newEarnings })
+                        .eq('id', coinId);
+                    
+                    // 5. Обновляем локальные данные
+                    currentUser.pbo_balance += net;
+                    await loadBalances();
+                    await loadMyMemecoins();
+                    
+                    showToast(`✅ Продано ${amount}, получено ${net.toFixed(4)} PBO`);
+                } catch (error) {
+                    console.error('Ошибка при продаже:', error);
+                    showToast(error.message, true);
+                }
+            };
+            
+            async function createMemecoin() {
+                if (currentUser.pbo_balance < 500) { showToast('Нужно 500 PBO', true); return; }
+                
+                const symbol = document.getElementById('coinSymbol').value.toUpperCase();
+                const name = document.getElementById('coinName').value;
+                const desc = document.getElementById('coinDesc').value;
+                const price = parseFloat(document.getElementById('coinPrice').value);
+                const supply = parseFloat(document.getElementById('coinSupply').value);
+                
+                if (!symbol || !name) { showToast('Заполните символ и название', true); return; }
+                
+                try {
+                    // Списываем PBO
+                    await supabase.from('users').update({ pbo_balance: currentUser.pbo_balance - 500 }).eq('id', currentUser.id);
+                    
+                    // Создаём мемкоин
+                    const { data: newCoin, error: coinError } = await supabase.from('memecoins').insert({
+                        creator_id: currentUser.id, symbol, name, description: desc, price_in_pbo: price, total_supply: supply
+                    }).select().single();
+                    
+                    if (coinError) throw new Error(coinError.message);
+                    
+                    // Даём создателю 10% монет
+                    await supabase.from('memecoin_balances').insert({ 
+                        user_id: currentUser.id, 
+                        memecoin_id: newCoin.id, 
+                        balance: supply * 0.1 
+                    });
+                    
+                    closeModal();
+                    await loadBalances();
+                    await loadMemecoins();
+                    await loadMyMemecoins();
+                    showToast(`🎉 Мемкоин ${symbol} создан!`);
+                } catch (error) {
+                    console.error(error);
+                    showToast('Ошибка создания', true);
+                }
+            }
+            
+            // ========== АВТОРИЗАЦИЯ ==========
+            async function register() {
+                const username = document.getElementById('regUsername').value.trim();
+                const password = document.getElementById('regPassword').value;
+                if (!username || !password) { showToast('Заполните поля', true); return; }
+                
+                const { data: existing } = await supabase.from('users').select('username').eq('username', username).single();
+                if (existing) { showToast('Пользователь существует', true); return; }
+                
+                const { data: newUser, error } = await supabase.from('users').insert([{ username, pc_balance: 0, pbo_balance: 0 }]).select().single();
+                if (error) { showToast('Ошибка регистрации', true); return; }
+                
+                localStorage.setItem('user_pass_' + newUser.id, password);
+                showToast('Регистрация успешна!');
+                showLoginForm();
+            }
+            
+            async function login() {
+                const username = document.getElementById('loginUsername').value.trim();
+                const password = document.getElementById('loginPassword').value;
+                if (!username || !password) { showToast('Заполните поля', true); return; }
+                
+                const { data: user, error } = await supabase.from('users').select('*').eq('username', username).single();
+                if (error || !user) { showToast('Пользователь не найден', true); return; }
+                
+                const saved = localStorage.getItem('user_pass_' + user.id);
+                if (saved !== password) { showToast('Неверный пароль', true); return; }
+                
+                currentUser = user;
+                localStorage.setItem('currentUserId', user.id);
+                await startMainApp();
+            }
+            
+            async function logout() {
+                if (refreshInterval) clearInterval(refreshInterval);
+                currentUser = null;
+                localStorage.removeItem('currentUserId');
+                document.getElementById('mainContainer').style.display = 'none';
+                document.getElementById('authContainer').style.display = 'block';
+                showToast('Вы вышли');
+            }
+            
+            // ========== АДМИН ==========
+            async function loadUsers() {
+                const { data } = await supabase.from('users').select('username, is_admin, pc_balance, pbo_balance');
+                const container = document.getElementById('usersList');
+                if (!data) return;
+                container.innerHTML = '';
+                for (const u of data) {
+                    container.innerHTML += `<div class="user-item">${u.username} ${u.is_admin ? '👑' : ''} | PC: ${u.pc_balance} | PBO: ${u.pbo_balance}</div>`;
+                }
+            }
+            
+            async function adminAdd() {
+                const username = document.getElementById('adminUsername').value;
+                const currency = document.getElementById('adminCurrency').value;
+                const amount = parseFloat(document.getElementById('adminAmount').value);
+                if (!username || !amount) { showToast('Заполните поля', true); return; }
+                
+                const { data: user } = await supabase.from('users').select('id').eq('username', username).single();
+                if (!user) { showToast('Пользователь не найден', true); return; }
+                
+                const field = currency.toLowerCase() + '_balance';
+                const { data: curr } = await supabase.from('users').select(field).eq('id', user.id).single();
+                await supabase.from('users').update({ [field]: curr[field] + amount }).eq('id', user.id);
+                showToast(`Добавлено ${amount} ${currency}`);
+                if (user.id === currentUser.id) await loadBalances();
+            }
+            
+            async function adminRemove() {
+                const username = document.getElementById('adminUsername').value;
+                const currency = document.getElementById('adminCurrency').value;
+                const amount = parseFloat(document.getElementById('adminAmount').value);
+                if (!username || !amount) { showToast('Заполните поля', true); return; }
+                
+                const { data: user } = await supabase.from('users').select('id').eq('username', username).single();
+                if (!user) { showToast('Пользователь не найден', true); return; }
+                
+                const field = currency.toLowerCase() + '_balance';
+                const { data: curr } = await supabase.from('users').select(field).eq('id', user.id).single();
+                await supabase.from('users').update({ [field]: Math.max(0, curr[field] - amount) }).eq('id', user.id);
+                showToast(`Вычтено ${amount} ${currency}`);
+                if (user.id === currentUser.id) await loadBalances();
+            }
+            
+            async function updatePool() {
+                const pc = parseFloat(document.getElementById('poolPC').value);
+                const pbo = parseFloat(document.getElementById('poolPBO').value);
+                if (!pc || !pbo) { showToast('Введите оба резерва', true); return; }
+                await supabase.from('liquidity_pool').update({ pc_reserve: pc, pbo_reserve: pbo }).eq('id', 1);
+                showToast('Пул обновлён');
+            }
+            
+            // ========== ЗАПУСК ==========
+            function startRealtime() {
+                if (refreshInterval) clearInterval(refreshInterval);
+                refreshInterval = setInterval(async () => {
+                    if (currentUser) {
+                        await loadBalances();
+                        await loadPool();
+                        await loadMyMemecoins();
+                    }
+                }, 500);
+            }
+            
+            async function startMainApp() {
+                document.getElementById('authContainer').style.display = 'none';
+                document.getElementById('mainContainer').style.display = 'block';
+                document.getElementById('currentUsername').innerText = currentUser.username;
+                
+                if (currentUser.is_admin) document.getElementById('tabAdmin').style.display = 'block';
+                
+                await loadBalances();
+                await loadPool();
+                await loadMemecoins();
+                await loadMyMemecoins();
+                
+                startRealtime();
+            }
+            
+            async function checkAutoLogin() {
+                const userId = localStorage.getItem('currentUserId');
+                if (!userId) return;
+                const { data: user } = await supabase.from('users').select('*').eq('id', userId).single();
+                if (user) {
+                    currentUser = user;
+                    await startMainApp();
+                }
+            }
+            
+            // ========== UI ==========
+            function showLoginForm() {
+                document.getElementById('loginForm').style.display = 'block';
+                document.getElementById('registerForm').style.display = 'none';
+            }
+            function showRegisterForm() {
+                document.getElementById('loginForm').style.display = 'none';
+                document.getElementById('registerForm').style.display = 'block';
+            }
+            function showCreateModal() {
+                document.getElementById('createModal').style.display = 'flex';
+            }
+            function closeModal() {
+                document.getElementById('createModal').style.display = 'none';
+                document.getElementById('coinSymbol').value = '';
+                document.getElementById('coinName').value = '';
+                document.getElementById('coinDesc').value = '';
+                document.getElementById('coinPrice').value = '0.01';
+                document.getElementById('coinSupply').value = '1000000';
+            }
+            function switchTab(tab) {
+                document.getElementById('panelExchange').classList.add('hidden');
+                document.getElementById('panelMemes').classList.add('hidden');
+                document.getElementById('panelAdmin').classList.add('hidden');
+                document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+                if (tab === 'exchange') {
+                    document.getElementById('panelExchange').classList.remove('hidden');
+                    document.getElementById('tabExchange').classList.add('active');
+                }
+                if (tab === 'memes') {
+                    document.getElementById('panelMemes').classList.remove('hidden');
+                    document.getElementById('tabMemes').classList.add('active');
+                    loadMemecoins();
+                    loadMyMemecoins();
+                }
+                if (tab === 'admin') {
+                    document.getElementById('panelAdmin').classList.remove('hidden');
+                    document.getElementById('tabAdmin').classList.add('active');
+                    loadUsers();
+                }
+            }
+            
+            // ========== СОБЫТИЯ ==========
+            function startApp() {
+                document.getElementById('doLoginBtn').onclick = login;
+                document.getElementById('doRegisterBtn').onclick = register;
+                document.getElementById('showRegisterBtn').onclick = showRegisterForm;
+                document.getElementById('backToLoginBtn').onclick = showLoginForm;
+                document.getElementById('logoutBtn').onclick = logout;
+                document.getElementById('buyBtn').onclick = buyPBO;
+                document.getElementById('sellBtn').onclick = sellPBO;
+                document.getElementById('showCreateBtn').onclick = showCreateModal;
+                document.getElementById('confirmCreateBtn').onclick = createMemecoin;
+                document.getElementById('closeModalBtn').onclick = closeModal;
+                document.getElementById('adminAddBtn').onclick = adminAdd;
+                document.getElementById('adminRemoveBtn').onclick = adminRemove;
+                document.getElementById('updatePoolBtn').onclick = updatePool;
+                document.getElementById('tabExchange').onclick = () => switchTab('exchange');
+                document.getElementById('tabMemes').onclick = () => switchTab('memes');
+                document.getElementById('tabAdmin').onclick = () => switchTab('admin');
+                document.getElementById('createModal').onclick = (e) => { if (e.target === document.getElementById('createModal')) closeModal(); };
+                
+                checkAutoLogin();
+            }
+            
+            initSupabase();
+        })();
+    </script>
+</body>
+</html>
